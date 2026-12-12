@@ -19,7 +19,7 @@ summary.to_csv("results/explanation_summary.csv")
 
 cases = {"high_fidelity_strong_agreement": d.sort_values(["agreement", "lime_r2"], ascending=False).iloc[0],
          "low_fidelity": d.sort_values("lime_r2").iloc[0],
-        "disagreement": d.drop(d.lime_r2.idxmin()).sort_values(["agreement", "direction", "lime_r2"]).iloc[0]}
+         "disagreement": d.drop(d.lime_r2.idxmin()).sort_values(["agreement", "direction", "lime_r2"]).iloc[0]}
 c = pd.DataFrame(cases).T
 c.to_csv("results/cases.csv")
 detail = []

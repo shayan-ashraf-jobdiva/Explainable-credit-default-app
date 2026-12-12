@@ -3,7 +3,7 @@
 LightGBM / Random Forest / logistic regression on UCI "Default of Credit Card Clients",
 with LIME and SHAP explanations in a Streamlit app. Both explain P(default).
 
-## Reproduce (Python 3.13)
+## Reproduce (Python 3.12)
 1. `pip install -r requirements.txt`
 2. Download the data from https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients into `data/`
 3. `python train.py "data/default of credit card clients.xls"`
@@ -19,5 +19,5 @@ with LIME and SHAP explanations in a Streamlit app. Both explain P(default).
 The app only loads artifacts; it never retrains.
 
 ## Deploy (Streamlit Community Cloud)
-Push to GitHub, create a new app pointing at `app.py`, and choose Python 3.13
+Push to GitHub, create a new app pointing at `app.py`, and choose Python 3.12
 (the saved explainers depend on the Python and library versions).

@@ -1,5 +1,6 @@
 """LIME + SHAP for one observation. Both explain P(default) of the same model."""
 import json
+import sys
 from pathlib import Path
 import dill, joblib, numpy as np, pandas as pd, shap
 from lime.lime_tabular import LimeTabularExplainer
@@ -7,8 +8,11 @@ from lime.lime_tabular import LimeTabularExplainer
 ART = Path(__file__).parent / "artifacts"
 
 
-def build_explainers():
-    """Run once after train.py; saves both explainers."""
+PYVER = f"{sys.version_info.major}.{sys.version_info.minor}"
+
+
+def make_explainers():
+    """Build LIME and SHAP from the saved model and background data (no model retraining)."""
     model, meta = joblib.load(ART / "model.joblib"), json.loads((ART / "meta.json").read_text())
     bg = pd.read_csv(ART / "background.csv.gz")
     feats = meta["features"]
@@ -22,13 +26,26 @@ def build_explainers():
                                 discretize_continuous=True, random_state=42)
     tree = shap.TreeExplainer(model, data=bg.sample(100, random_state=42), model_output="probability",
                               feature_perturbation="interventional")
+    return {"lime": lime, "shap": tree}
+
+
+def build_explainers():
+    """Run once after train.py; saves both explainers and the Python version that wrote them."""
     with open(ART / "explainers.dill", "wb") as f:
-        dill.dump({"lime": lime, "shap": tree}, f)
+        dill.dump(make_explainers(), f)
+    (ART / "explainers.pyver").write_text(PYVER)
 
 
 def load():
-    with open(ART / "explainers.dill", "rb") as f:
-        ex = dill.load(f)
+    """Load saved explainers. dill stores LIME's functions as bytecode, which only runs on the Python
+    minor version that saved it, so on any other version the explainers are rebuilt from the saved
+    background data instead."""
+    tag = ART / "explainers.pyver"
+    if tag.exists() and tag.read_text().strip() == PYVER:
+        with open(ART / "explainers.dill", "rb") as f:
+            ex = dill.load(f)
+    else:
+        ex = make_explainers()
     return joblib.load(ART / "model.joblib"), json.loads((ART / "meta.json").read_text()), ex
 
 
